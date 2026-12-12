@@ -9,5 +9,6 @@ export const proposalContent = {
   assets: {
     video: `${import.meta.env.BASE_URL}assets/videos/royal-entrance.mp4`,
     palaceImage: `${import.meta.env.BASE_URL}assets/images/palace/palace.jpg`,
+    music: `${import.meta.env.BASE_URL}assets/audio/romantic-piano.mp3`,
   },
 };

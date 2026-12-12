@@ -9,56 +9,62 @@ import './App.css';
 type Scene = 'login' | 'palace' | 'video' | 'letter' | 'proposal' | 'ending';
 
 function usePiano() {
-  const contextRef = useRef<AudioContext | null>(null);
-  const nodesRef = useRef<{ gain: GainNode; interval: number } | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const fadeTimerRef = useRef<number | null>(null);
   const [muted, setMuted] = useState(false);
+  const [musicError, setMusicError] = useState('');
+
+  const fadeTo = (target: number) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (fadeTimerRef.current !== null) window.clearInterval(fadeTimerRef.current);
+    const startVolume = audio.volume;
+    const steps = 12;
+    let step = 0;
+    fadeTimerRef.current = window.setInterval(() => {
+      step += 1;
+      audio.volume = startVolume + (target - startVolume) * (step / steps);
+      if (step === steps && fadeTimerRef.current !== null) {
+        window.clearInterval(fadeTimerRef.current);
+        fadeTimerRef.current = null;
+      }
+    }, 70);
+  };
 
   const start = () => {
-    if (contextRef.current) {
-      void contextRef.current.resume();
-      return;
+    if (!audioRef.current) {
+      audioRef.current = new Audio(proposalContent.assets.music);
+      audioRef.current.loop = true;
+      audioRef.current.preload = 'auto';
+      audioRef.current.volume = 0;
     }
-    const context = new AudioContext();
-    const gain = context.createGain();
-    gain.gain.value = 0.055;
-    gain.connect(context.destination);
-    contextRef.current = context;
-    const notes = [261.63, 329.63, 392, 523.25, 392, 329.63, 293.66, 349.23];
-    let index = 0;
-    const interval = window.setInterval(() => {
-      if (context.state !== 'running') return;
-      const oscillator = context.createOscillator();
-      const noteGain = context.createGain();
-      oscillator.type = 'sine';
-      oscillator.frequency.value = notes[index % notes.length];
-      noteGain.gain.setValueAtTime(0.0001, context.currentTime);
-      noteGain.gain.exponentialRampToValueAtTime(0.32, context.currentTime + 0.04);
-      noteGain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 2.8);
-      oscillator.connect(noteGain);
-      noteGain.connect(gain);
-      oscillator.start();
-      oscillator.stop(context.currentTime + 3);
-      index += 1;
-    }, 1100);
-    nodesRef.current = { gain, interval };
+    void audioRef.current.play().then(() => {
+      setMusicError('');
+      fadeTo(muted ? 0 : 0.32);
+    }).catch(() => {
+      setMusicError('Music could not be played. Try the sound button again.');
+    });
   };
 
   const toggle = () => {
-    const gain = nodesRef.current?.gain;
     const nextMuted = !muted;
     setMuted(nextMuted);
-    if (gain && contextRef.current) {
-      gain.gain.cancelScheduledValues(contextRef.current.currentTime);
-      gain.gain.setTargetAtTime(nextMuted ? 0 : 0.055, contextRef.current.currentTime, 0.08);
+    if (audioRef.current?.paused && !nextMuted) {
+      start();
+    } else {
+      fadeTo(nextMuted ? 0 : 0.32);
     }
   };
 
   useEffect(() => () => {
-    if (nodesRef.current) window.clearInterval(nodesRef.current.interval);
-    void contextRef.current?.close();
+    if (fadeTimerRef.current !== null) window.clearInterval(fadeTimerRef.current);
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.src = '';
+    }
   }, []);
 
-  return { start, toggle, muted };
+  return { start, toggle, muted, musicError };
 }
 
 function Dust() {
@@ -213,11 +219,14 @@ function EmotionalEnding() {
 
 function App() {
   const [scene, setScene] = useState<Scene>('login');
-  const { start, toggle, muted } = usePiano();
+  const { start, toggle, muted, musicError } = usePiano();
   const unlock = () => { start(); setScene('palace'); };
   return (
     <>
-      {scene !== 'login' && <button className="music-toggle" onClick={toggle} aria-label={muted ? 'Unmute music' : 'Mute music'}>{muted ? <VolumeX size={17} /> : <Volume2 size={17} />}</button>}
+      {scene !== 'login' && <>
+        <button className="music-toggle" onClick={toggle} aria-label={muted ? 'Unmute music' : 'Mute music'}>{muted ? <VolumeX size={17} /> : <Volume2 size={17} />}</button>
+        {musicError && <p className="music-error" role="status">{musicError}</p>}
+      </>}
       <AnimatePresence mode="wait">
         {scene === 'login' && <motion.div key="login" className="scene-wrap" exit={{ opacity: 0 }}><RoyalLogin onSuccess={unlock} /></motion.div>}
         {scene === 'palace' && <motion.div key="palace" className="scene-wrap" initial={{ opacity: 0 }} animate={{ opacity: 1 }}><PalaceEntrance onContinue={() => setScene('video')} /></motion.div>}

@@ -26,7 +26,7 @@ The supplied entrance film is configured as:
 public/assets/videos/royal-entrance.mp4
 ```
 
-Place a properly licensed piano recording at `public/assets/audio/romantic-piano.mp3` if you prefer a recorded track. The current experience uses an unobtrusive browser-generated ambient piano after the invitation is accepted.
+The supplied soundtrack is stored at `public/assets/audio/romantic-piano.mp3`. It fades in after the invitation is accepted, loops across scenes, and can be muted or resumed with the sound button.
 
 ## GitHub Pages deployment
 
