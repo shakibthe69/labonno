@@ -30,10 +30,12 @@ Place a properly licensed piano recording at `public/assets/audio/romantic-piano
 
 ## GitHub Pages deployment
 
-1. Create a GitHub repository and push the project to the `main` branch.
+1. Push the project to the `main` branch.
 2. Open **Settings > Pages**.
-3. Under **Build and deployment**, select **GitHub Actions**.
-4. The included workflow will build and publish `dist/` automatically.
+3. Under **Build and deployment**, select **GitHub Actions** and save.
+4. The included workflow will build and publish `dist/` automatically on the next push.
+
+Pages must be enabled once in repository settings before the first workflow deployment. Until that is done, GitHub's Pages API returns `Not Found` and the public URL displays a 404 even though the app builds successfully.
 
 Vite uses a relative base path, so the site works from both a custom domain and repository subpaths such as:
 

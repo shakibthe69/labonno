@@ -23,7 +23,8 @@
 .gold-button:disabled { opacity:.7; cursor:wait; }
 .royal-crest { position:absolute; top:38px; left:50%; transform:translateX(-50%); width:76px; height:76px; display:grid; place-items:center; border:1px solid rgba(197,164,109,.65); border-radius:50%; background:rgba(16,14,12,.72); font-family:"Cormorant Garamond",serif; font-size:2.2rem; color:var(--gold); box-shadow:0 0 35px rgba(197,164,109,.12); }
 .royal-crest:before { content:""; position:absolute; inset:7px; border:1px solid rgba(197,164,109,.35); border-radius:50%; }
-.door { position:absolute; z-index:3; top:0; bottom:0; width:51%; background:linear-gradient(90deg,#15110d,#2a2118 65%,#0d0b09); border:1px solid rgba(197,164,109,.28); transition:transform 1.8s cubic-bezier(.7,0,.2,1); }
+.door { position:absolute; z-index:3; top:0; bottom:0; width:51%; opacity:0; pointer-events:none; background:linear-gradient(90deg,#15110d,#2a2118 65%,#0d0b09); border:1px solid rgba(197,164,109,.28); transition:transform 1.8s cubic-bezier(.7,0,.2,1),opacity .2s ease; }
+.is-unlocking .door { opacity:1; }
 .door-left { left:0; }.door-right { right:0; }
 .unlock-seal { position:absolute; z-index:5; left:50%; top:50%; width:96px; height:96px; transform:translate(-50%,-50%) scale(0); border-radius:50%; display:grid; place-items:center; border:2px solid var(--gold); background:var(--burgundy); color:var(--champagne); font-family:"Cormorant Garamond",serif; font-size:1.5rem; transition:.8s ease; }
 .is-unlocking .unlock-seal { transform:translate(-50%,-50%) scale(1); box-shadow:0 0 50px var(--gold); }.is-unlocking .door-left { transform:translateX(-100%); }.is-unlocking .door-right { transform:translateX(100%); }.is-unlocking .unlock-seal { opacity:0; transition-delay:.9s; }
